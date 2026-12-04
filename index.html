@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة محافظة الديوانية الإلكترونية | المنصة الرسمية المؤمّنة</title>
+    <!-- تحميل Tailwind CSS للتصميم المتجاوب والعصري -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل خط Tajawal و Inter لدعم العربية بشكل راقٍ -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <!-- مكتبة أيقونات Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- مكتبة Supabase للربط السحابي الفوري عند التفعيل -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            scroll-behavior: smooth;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: #334155; }
+        .fade-in { animation: fadeIn 0.25s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .glass-card {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- شريط التنبيهات العائم -->
+    <div id="toast-container" class="fixed top-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- الترويسة الرسمية العليا -->
+    <header class="bg-white/90 dark:bg-slate-900/90 glass-card border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+            <!-- الشعار والعنوان -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-800 to-slate-900 text-white flex items-center justify-center shadow-lg shadow-emerald-900/20 shrink-0 ring-2 ring-emerald-500/20">
+                    <i data-lucide="landmark" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-xl font-black text-slate-900 dark:text-white leading-tight">بوابة محافظة الديوانية</h1>
+                        <span id="db-mode-badge" class="hidden md:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                            نظام محمي
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">منصة حكومة المواطن الإلكترونية — إدارة الشكاوى والمتابعة</p>
+                </div>
+            </div>
+
+            <!-- أزرار التنقل والإشعارات والمظهر -->
+            <div class="flex items-center gap-2">
+                <nav class="hidden md:flex bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl">
+                    <button onclick="switchView('citizen')" id="nav-citizen" class="px-4 py-1.5 rounded-xl text-sm font-bold transition-all bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-sm">
+                        بوابة المواطن
+                    </button>
+                    <button onclick="switchView('track')" id="nav-track" class="px-4 py-1.5 rounded-xl text-sm font-bold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900">
+                        متابعة طلب
+                    </button>
+                    <button onclick="switchView('admin')" id="nav-admin" class="px-4 py-1.5 rounded-xl text-sm font-bold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 flex items-center gap-1.5">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        إدارة الدوائر والمحافظ
+                    </button>
+                </nav>
+
+                <!-- زر جرس الإشعارات الفورية -->
+                <button onclick="openNotificationsDrawer()" aria-label="الإشعارات" class="relative p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span id="notif-badge" class="hidden absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center shadow">0</span>
+                </button>
+
+                <!-- زر تبديل المظهر -->
+                <button onclick="toggleDarkMode()" aria-label="تبديل المظهر" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                    <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+                    <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-amber-400"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- شريط تنقل للهواتف -->
+        <div class="md:hidden border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-2 grid grid-cols-3 gap-1.5">
+            <button onclick="switchView('citizen')" id="mob-citizen" class="py-2 px-2 rounded-xl text-xs font-bold text-center bg-emerald-700 text-white shadow-sm">
+                تقديم طلب
+            </button>
+            <button onclick="switchView('track')" id="mob-track" class="py-2 px-2 rounded-xl text-xs font-bold text-center bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                متابعة طلب
+            </button>
+            <button onclick="switchView('admin')" id="mob-admin" class="py-2 px-2 rounded-xl text-xs font-bold text-center bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                لوحة الدوائر
+            </button>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ========================================================= -->
+        <!-- 1. واجهة المواطن: تقديم شكوى / طلب / مقترح                 -->
+        <!-- ========================================================= -->
+        <section id="view-citizen" class="fade-in space-y-6">
+            <!-- بطاقة الترحيب والمؤشرات الحية -->
+            <div class="bg-gradient-to-l from-emerald-800 via-emerald-900 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+                <div class="relative z-10 max-w-2xl space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm text-emerald-200 text-xs font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        اتصال مشفّر وآمن • الدوام الرسمي للمتابعة (08:00 - 15:00)
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-black leading-snug">بوابة خدمة المواطنين في محافظة الديوانية</h2>
+                    <p class="text-sm sm:text-base text-emerald-100/90 leading-relaxed">
+                        قدّم شكواك أو طلبك مباشرة إلى الدائرة المختصة مع إمكانية إرفاق الموقع الجغرافي والصور. ستحصل فوراً على <strong>رقم تذكرة + رمز تحقق سري (PIN)</strong> لحماية خصوصيتك.
+                    </p>
+                </div>
+                <div class="hidden lg:flex absolute left-8 top-1/2 -translate-y-1/2 gap-4">
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-center w-32">
+                        <div id="hero-total" class="text-2xl font-black text-white">0</div>
+                        <div class="text-xs text-emerald-200 mt-1">إجمالي الطلبات</div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-center w-32">
+                        <div id="hero-done" class="text-2xl font-black text-emerald-300">0</div>
+                        <div class="text-xs text-emerald-200 mt-1">طلبات منجزة</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-7 shadow-sm">
+                    <form id="ticket-form" onsubmit="handleTicketSubmit(event)" class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-extrabold text-slate-800 dark:text-slate-200 mb-3">
+                                1️⃣ اختر الدائرة أو الجهة المعنية <span class="text-rose-500">*</span>
+                            </label>
+                            <div id="dept-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+                            <input type="hidden" id="selected-dept" required>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-extrabold text-slate-800 dark:text-slate-200 mb-3">
+                                2️⃣ نوع الطلب <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="grid grid-cols-3 gap-2.5" id="kind-grid">
+                                <button type="button" onclick="selectKind('📢 شكوى', this)" class="kind-btn p-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 text-sm font-bold flex items-center justify-center gap-2 hover:border-emerald-500 transition">📢 شكوى</button>
+                                <button type="button" onclick="selectKind('📝 طلب', this)" class="kind-btn p-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 text-sm font-bold flex items-center justify-center gap-2 hover:border-emerald-500 transition">📝 طلب</button>
+                                <button type="button" onclick="selectKind('💡 مقترح', this)" class="kind-btn p-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 text-sm font-bold flex items-center justify-center gap-2 hover:border-emerald-500 transition">💡 مقترح</button>
+                            </div>
+                            <input type="hidden" id="selected-kind" required>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="citizen-name" class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                                    الاسم الثلاثي <span class="text-rose-500">*</span>
+                                </label>
+                                <input type="text" id="citizen-name" required maxlength="80" placeholder="مثال: علي حسين كاظم"
+                                    class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-600 text-sm">
+                            </div>
+                            <div>
+                                <label for="citizen-phone" class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                                    رقم الهاتف للتواصل <span class="text-rose-500">*</span>
+                                </label>
+                                <input type="tel" id="citizen-phone" required pattern="[0-9+]{10,15}" placeholder="0780XXXXXXX" dir="ltr"
+                                    class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-600 text-sm text-right">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="citizen-area" class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                                القضاء / الناحية / الحي <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="text" id="citizen-area" required maxlength="120" placeholder="مثال: مركز الديوانية - حي الجزائر - قرب تقاطع..."
+                                class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-600 text-sm">
+                        </div>
+
+                        <div>
+                            <label for="citizen-text" class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                                3️⃣ تفاصيل الشكوى أو الطلب <span class="text-rose-500">*</span>
+                            </label>
+                            <textarea id="citizen-text" rows="4" required maxlength="1500"
+                                placeholder="اكتب كافة التفاصيل بوضوح لمساعدة الفريق المختص في سرعة المعالجة..."
+                                class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-600 text-sm"></textarea>
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 space-y-3">
+                            <div class="text-xs font-bold text-slate-600 dark:text-slate-400">4️⃣ مرفقات اختيارية لتسريع المعالجة الميدانية:</div>
+                            <div class="flex flex-wrap gap-3">
+                                <button type="button" onclick="captureGPS()" id="gps-btn"
+                                    class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-emerald-600 flex items-center gap-2 transition shadow-sm">
+                                    <i data-lucide="map-pin" class="w-4 h-4 text-rose-500"></i>
+                                    <span id="gps-label">تحديد موقعي الجغرافي (GPS)</span>
+                                </button>
+
+                                <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-emerald-600 flex items-center gap-2 transition shadow-sm">
+                                    <i data-lucide="image-plus" class="w-4 h-4 text-emerald-600"></i>
+                                    <span id="photo-label">إرفاق صورة توضيحية</span>
+                                    <input type="file" id="citizen-photo" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)">
+                                </label>
+                            </div>
+                            <div id="media-preview" class="hidden flex items-center gap-3 pt-2"></div>
+                        </div>
+
+                        <button type="submit"
+                            class="w-full py-4 px-6 rounded-2xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-extrabold text-base shadow-lg shadow-emerald-700/20 flex items-center justify-center gap-2 transition">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                            إرسال الطلب واستلام رمز المتابعة السري
+                        </button>
+                    </form>
+                </div>
+
+                <!-- الشريط الجانبي -->
+                <div class="space-y-6">
+                    <!-- تفعيل إشعارات المتصفح للمواطن -->
+                    <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl p-5 sm:p-6 shadow-md space-y-3">
+                        <div class="flex items-center gap-2 text-emerald-400 font-extrabold text-sm">
+                            <i data-lucide="bell-ring" class="w-5 h-5"></i>
+                            تنبيهات التحديث الفورية
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            فعّل إشعارات المتصفح ليصلك تنبيه فوري فور قيام الدائرة بتحديد مدة الإنجاز أو الرد على طلبك.
+                        </p>
+                        <button onclick="requestBrowserNotifications()" id="enable-push-btn"
+                            class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center justify-center gap-2">
+                            <i data-lucide="check-circle" class="w-4 h-4"></i>
+                            تفعيل الإشعارات على هذا الجهاز
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-extrabold text-base flex items-center gap-2">
+                                <i data-lucide="history" class="w-5 h-5 text-amber-500"></i>
+                                طلباتي الأخيرة
+                            </h3>
+                            <button onclick="switchView('track')" class="text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline">الاستعلام برقم التذكرة</button>
+                        </div>
+                        <div id="recent-my-tickets" class="space-y-2.5"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 2. واجهة متابعة طلب (محمية برقم التذكرة + رمز PIN السري)     -->
+        <!-- ========================================================= -->
+        <section id="view-track" class="hidden fade-in max-w-3xl mx-auto space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-5">
+                <div class="text-center space-y-1">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold mb-1">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                        استعلام محمي الخصوصية
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-black">الاستعلام ومتابعة حالة الطلب</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">أدخل رقم التذكرة ورمز التحقق السري (PIN) المرفق في إيصال التقديم</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <input type="text" id="track-id" placeholder="رقم التذكرة (مثال: 1001)"
+                        class="px-4 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-600 text-sm font-mono">
+                    <input type="password" id="track-pin" maxlength="6" placeholder="رمز التحقق السري (4 أرقام)"
+                        onkeydown="if(event.key==='Enter') searchTicket()"
+                        class="px-4 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-600 text-sm font-mono">
+                    <button onclick="searchTicket()"
+                        class="px-6 py-3.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm flex items-center justify-center gap-2 transition">
+                        <i data-lucide="search" class="w-4 h-4"></i>
+                        عرض حالة الطلب
+                    </button>
+                </div>
+
+                <div class="text-center text-[11px] text-slate-400">
+                    للتجربة السريعة: تذكرة <code class="font-mono font-bold text-slate-600 dark:text-slate-300">1001</code> برمز <code class="font-mono font-bold text-slate-600 dark:text-slate-300">1234</code>
+                </div>
+
+                <div id="track-results" class="space-y-4 pt-2"></div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 3. واجهة إدارة الدوائر والمدير الأعلى (مكتب المحافظ)        -->
+        <!-- ========================================================= -->
+        <section id="view-admin" class="hidden fade-in space-y-6">
+            <!-- شاشة تسجيل الدخول المؤمنة -->
+            <div id="admin-login-box" class="max-w-md mx-auto bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-5">
+                <div class="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 flex items-center justify-center mx-auto">
+                    <i data-lucide="shield-alert" class="w-7 h-7"></i>
+                </div>
+                <div class="text-center space-y-1">
+                    <h2 class="text-xl font-black">بوابة الدخول الموحدة للمسؤولين</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">مخصصة لمكتب السيد المحافظ ومدراء الدوائر المعنية</p>
+                </div>
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">اسم المستخدم / معرّف الدائرة</label>
+                        <input type="text" id="login-username" placeholder="مثال: governor_admin أو water_dept"
+                            class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">كلمة المرور المشفرة</label>
+                        <input type="password" id="login-password" placeholder="••••••••"
+                            onkeydown="if(event.key==='Enter') verifyStaffLogin()"
+                            class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                    </div>
+                    <button onclick="verifyStaffLogin()"
+                        class="w-full py-3.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition shadow-md">
+                        تسجيل الدخول الآمن
+                    </button>
+                </div>
+
+                <!-- بيانات الدخول التجريبية -->
+                <div class="bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-2xl p-3.5 text-xs space-y-1.5">
+                    <div class="font-extrabold text-emerald-700 dark:text-emerald-400">🔐 حسابات الاختبار الافتراضية:</div>
+                    <div class="flex justify-between">
+                        <span>المدير الأعلى (مكتب المحافظ):</span>
+                        <code class="font-mono font-bold">admin / Admin@2026</code>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>حساب مديرية الماء:</span>
+                        <code class="font-mono font-bold">water / Water@2026</code>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>حساب مديرية الكهرباء:</span>
+                        <code class="font-mono font-bold">elec / Elec@2026</code>
+                    </div>
+                </div>
+            </div>
+
+            <!-- لوحة التحكم الرئيسية للمسؤولين -->
+            <div id="admin-dashboard" class="hidden space-y-6">
+                <!-- شريط معلومات الجلسة وأدوات الإدارة -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-sm">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold shrink-0">
+                            <i data-lucide="user-check" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span id="staff-badge-role" class="px-2 py-0.5 rounded-md text-[10px] font-black bg-emerald-700 text-white">صلاحية عليا</span>
+                                <span id="staff-username-lbl" class="text-xs font-mono text-slate-400"></span>
+                            </div>
+                            <h2 id="staff-role-title" class="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-0.5">لجنة المتابعة — مكتب السيد المحافظ</h2>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="openDailyReportModal()"
+                            class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+                            <i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-600"></i>
+                            تقرير الأداء
+                        </button>
+                        <button onclick="openAccountsManagerModal()" id="btn-manage-accounts"
+                            class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+                            <i data-lucide="users" class="w-4 h-4 text-blue-600"></i>
+                            حسابات الدوائر
+                        </button>
+                        <button onclick="openCloudConfigModal()" id="btn-cloud-config"
+                            class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+                            <i data-lucide="database" class="w-4 h-4 text-purple-600"></i>
+                            الربط السحابي
+                        </button>
+                        <button onclick="openAuditLogModal()" id="btn-audit-log"
+                            class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+                            <i data-lucide="file-shield" class="w-4 h-4 text-amber-600"></i>
+                            السجل الأمني
+                        </button>
+                        <button onclick="exportArchiveCSV()" id="btn-export-csv"
+                            class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            تصدير CSV
+                        </button>
+                        <button onclick="logoutStaff()"
+                            class="px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 hover:bg-rose-100 text-xs font-bold flex items-center gap-1.5 transition">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                            خروج
+                        </button>
+                    </div>
+                </div>
+
+                <!-- بطاقات المؤشرات الرئيسية (KPIs) -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-bold">
+                            <span>واردة اليوم</span>
+                            <i data-lucide="inbox" class="w-4 h-4 text-blue-500"></i>
+                        </div>
+                        <div id="kpi-today" class="text-2xl sm:text-3xl font-black mt-2 text-slate-900 dark:text-white">0</div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-bold">
+                            <span>قيد المعالجة / مفتوحة</span>
+                            <i data-lucide="clock" class="w-4 h-4 text-amber-500"></i>
+                        </div>
+                        <div id="kpi-open" class="text-2xl sm:text-3xl font-black mt-2 text-amber-600">0</div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-bold">
+                            <span>منجزة بالكامل</span>
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+                        </div>
+                        <div id="kpi-done" class="text-2xl sm:text-3xl font-black mt-2 text-emerald-600">0</div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-3xl border border-rose-200 dark:border-rose-900/60 shadow-sm">
+                        <div class="flex items-center justify-between text-rose-600 dark:text-rose-400 text-xs font-bold">
+                            <span>متأخرة عن الموعد</span>
+                            <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                        </div>
+                        <div id="kpi-late" class="text-2xl sm:text-3xl font-black mt-2 text-rose-600">0</div>
+                    </div>
+                </div>
+
+                <!-- شريط الفلترة والبحث -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm flex flex-col md:flex-row gap-3">
+                    <div class="flex-1 relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="admin-search" oninput="renderAdminTickets()" placeholder="بحث برقم الطلب، اسم المواطن، المنطقة، أو النص..."
+                            class="w-full pr-10 pl-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                    </div>
+                    <select id="filter-dept" onchange="renderAdminTickets()"
+                        class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                        <option value="all">جميع الدوائر</option>
+                    </select>
+                    <select id="filter-status" onchange="renderAdminTickets()"
+                        class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold">
+                        <option value="open">المفتوحة فقط</option>
+                        <option value="late">🔴 المتأخرة فقط</option>
+                        <option value="nodue">⏱ بلا مدة محددة</option>
+                        <option value="done">✅ المنجزة</option>
+                        <option value="all">الكل</option>
+                    </select>
+                </div>
+
+                <!-- قائمة بطاقات الشكاوى والطلبات -->
+                <div id="admin-tickets-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- تذييل الصفحة -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-5 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <div>© 2026 بوابة محافظة الديوانية الإلكترونية — قسم شكاوى المواطنين والمتابعة</div>
+            <div>مؤمّن بمعايير حماية البيانات وخصوصية المواطن</div>
+        </div>
+    </footer>
+
+    <!-- النوافذ المنبثقة (Modals) -->
+    <div id="modal-backdrop" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div id="modal-content" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto"></div>
+    </div>
+
+    <script>
+        // =========================================================
+        // 1. الثوابت والهياكل الأساسية للنظام
+        // =========================================================
+        const DEPTS = [
+            { id: 0, icon: "💧", name: "الماء" },
+            { id: 1, icon: "⚡", name: "الكهرباء" },
+            { id: 2, icon: "🏙", name: "البلدية" },
+            { id: 3, icon: "🏥", name: "الصحة" },
+            { id: 4, icon: "🎓", name: "التربية" },
+            { id: 5, icon: "🛣", name: "الطرق والجسور" },
+            { id: 6, icon: "🛡", name: "الأمن" },
+            { id: 7, icon: "📌", name: "أخرى" }
+        ];
+
+        const STATUS_MAP = {
+            new: { label: "🆕 جديدة", badge: "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300" },
+            routed: { label: "📨 محالة للدائرة", badge: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300" },
+            progress: { label: "🔧 قيد المعالجة", badge: "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300" },
+            done: { label: "✅ منجزة", badge: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300" }
+        };
+
+        const DURATIONS = [
+            { label: "يوم واحد", hours: 24 },
+            { label: "3 أيام", hours: 72 },
+            { label: "أسبوع", hours: 168 },
+            { label: "أسبوعان", hours: 336 },
+            { label: "شهر", hours: 720 }
+        ];
+
+        const KEYS = {
+            TICKETS: "diwaniyah_sec_tickets_v2",
+            ACCOUNTS: "diwaniyah_sec_accounts_v2",
+            SESSION: "diwaniyah_sec_session_v2",
+            NOTIFS: "diwaniyah_sec_notifs_v2",
+            AUDIT: "diwaniyah_sec_audit_v2",
+            CLOUD: "diwaniyah_cloud_cfg_v2",
+            THEME: "diwaniyah_theme_v2"
+        };
+
+        let tempGPS = null;
+        let tempPhotoData = null;
+        let supabaseClient = null;
+        let failedAttempts = 0;
+
+        // =========================================================
+        // 2. وحدة الأمن السيبراني والتشفير (Security Module)
+        // =========================================================
+        // تعقيم النصوص لمنع هجمات XSS
+        function escapeHTML(str) {
+            if (str === null || str === undefined) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // تجزئة كلمات المرور باستخدام SHA-256
+        async function sha256(text) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(text + "_DIWANIYAH_SALT_2026");
+            const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+        }
+
+        // تسجيل الأحداث في سجل التدقيق الأمني
+        function logAudit(actor, action, details) {
+            const logs = JSON.parse(localStorage.getItem(KEYS.AUDIT) || "[]");
+            logs.unshift({
+                time: formatNow(),
+                actor: escapeHTML(actor),
+                action: escapeHTML(action),
+                details: escapeHTML(details)
+            });
+            localStorage.setItem(KEYS.AUDIT, JSON.stringify(logs.slice(0, 100)));
+        }
+
+        // تهيئة الحسابات الافتراضية المشفرة
+        async function ensureDefaultAccounts() {
+            let accounts = JSON.parse(localStorage.getItem(KEYS.ACCOUNTS) || "null");
+            if (!accounts || !accounts.length) {
+                accounts = [
+                    {
+                        username: "admin",
+                        fullName: "لجنة المتابعة — مكتب السيد المحافظ",
+                        role: "super_admin",
+                        dept: null,
+                        passHash: await sha256("Admin@2026"),
+                        active: true
+                    },
+                    {
+                        username: "water",
+                        fullName: "مديرية ماء الديوانية",
+                        role: "dept_admin",
+                        dept: 0,
+                        passHash: await sha256("Water@2026"),
+                        active: true
+                    },
+                    {
+                        username: "elec",
+                        fullName: "مديرية توزيع كهرباء الديوانية",
+                        role: "dept_admin",
+                        dept: 1,
+                        passHash: await sha256("Elec@2026"),
+                        active: true
+                    }
+                ];
+                localStorage.setItem(KEYS.ACCOUNTS, JSON.stringify(accounts));
+            }
+            return accounts;
+        }
+
+        // =========================================================
+        // 3. وحدة الإشعارات الفورية والتنبيهات الصوتية
+        // =========================================================
+        function pushNotification(targetScope, title, body, ticketId = null) {
+            const list = JSON.parse(localStorage.getItem(KEYS.NOTIFS) || "[]");
+            list.unshift({
+                id: Date.now() + Math.random(),
+                scope: targetScope, // 'all', 'admin', 'dept:0', 'ticket:1001'
+                title,
+                body,
+                ticketId,
+                time: formatNow(),
+                read: false
+            });
+            localStorage.setItem(KEYS.NOTIFS, JSON.stringify(list.slice(0, 50)));
+            updateNotifBadge();
+
+            // إرسال إشعار نظام المتصفح إذا كان مفعّلاً
+            if ("Notification" in window && Notification.permission === "granted") {
+                try {
+                    new Notification(title, { body });
+                } catch (_) {}
+            }
+        }
+
+        function requestBrowserNotifications() {
+            if (!("Notification" in window)) {
+                showToast("هذا المتصفح لا يدعم إشعارات النظام.", "error");
+                return;
+            }
+            Notification.requestPermission().then(perm => {
+                if (perm === "granted") {
+                    showToast("✅ تم تفعيل إشعارات النظام الفورية بنجاح");
+                    const btn = document.getElementById("enable-push-btn");
+                    if (btn) btn.textContent = "الإشعارات مفعّلة على هذا الجهاز ✅";
+                } else {
+                    showToast("لم يتم منح صلاحية الإشعارات من المتصفح.", "info");
+                }
+            });
+        }
+
+        function updateNotifBadge() {
+            const list = JSON.parse(localStorage.getItem(KEYS.NOTIFS) || "[]");
+            const unread = list.filter(n => !n.read).length;
+            const badge = document.getElementById("notif-badge");
+            if (unread > 0) {
+                badge.textContent = unread > 9 ? "9+" : unread;
+                badge.classList.remove("hidden");
+            } else {
+                badge.classList.add("hidden");
+            }
+        }
+
+        function openNotificationsDrawer() {
+            const list = JSON.parse(localStorage.getItem(KEYS.NOTIFS) || "[]");
+            const updated = list.map(n => ({ ...n, read: true }));
+            localStorage.setItem(KEYS.NOTIFS, JSON.stringify(updated));
+            updateNotifBadge();
+
+            openModal(`
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-black flex items-center gap-2">
+                            <i data-lucide="bell" class="w-5 h-5 text-emerald-600"></i>
+                            مركز الإشعارات والتنبيهات
+                        </h3>
+                        <button onclick="clearNotifications()" class="text-xs text-rose-600 font-bold hover:underline">مسح الكل</button>
+                    </div>
+                    <div class="space-y-2.5 max-h-[55vh] overflow-y-auto">
+                        ${updated.length ? updated.map(n => `
+                            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="font-extrabold text-emerald-700 dark:text-emerald-400">${escapeHTML(n.title)}</span>
+                                    <span class="text-[10px] text-slate-400" dir="ltr">${escapeHTML(n.time)}</span>
+                                </div>
+                                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHTML(n.body)}</p>
+                            </div>
+                        `).join("") : `<div class="text-center py-8 text-xs text-slate-400">لا توجد إشعارات جديدة حالياً.</div>`}
+                    </div>
+                    <button onclick="closeModal()" class="w-full py-3 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-xs">إغلاق</button>
+                </div>
+            `);
+        }
+
+        function clearNotifications() {
+            localStorage.setItem(KEYS.NOTIFS, "[]");
+            updateNotifBadge();
+            closeModal();
+            showToast("تم مسح سجل الإشعارات.", "info");
+        }
+
+        // =========================================================
+        // 4. إدارة البيانات والربط السحابي (Supabase + Local Fallback)
+        // =========================================================
+        function initCloudConnection() {
+            const cfg = JSON.parse(localStorage.getItem(KEYS.CLOUD) || "null");
+            const badge = document.getElementById("db-mode-badge");
+            if (cfg && cfg.url && cfg.anonKey && window.supabase) {
+                try {
+                    supabaseClient = window.supabase.createClient(cfg.url, cfg.anonKey);
+                    badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> متصل بالسحابة المركزية`;
+                    syncFromCloud();
+                } catch (e) {
+                    console.error("Cloud init failed:", e);
+                }
+            }
+        }
+
+        async function syncFromCloud() {
+            if (!supabaseClient) return;
+            try {
+                const { data, error } = await supabaseClient.from("tickets").select("*").order("id", { ascending: false });
+                if (!error && Array.isArray(data)) {
+                    localStorage.setItem(KEYS.TICKETS, JSON.stringify(data));
+                    updateGlobalCounters();
+                    renderAdminTickets();
+                }
+            } catch (e) {
+                console.warn("Sync skipped:", e);
+            }
+        }
+
+        async function pushTicketToCloud(ticket) {
+            if (!supabaseClient) return;
+            try {
+                await supabaseClient.from("tickets").upsert(ticket);
+            } catch (e) {
+                console.warn("Cloud upsert error:", e);
+            }
+        }
+
+        function getTickets() {
+            const saved = localStorage.getItem(KEYS.TICKETS);
+            if (saved) return JSON.parse(saved);
+
+            const now = new Date();
+            const fmt = (d) => d.toISOString().slice(0, 16).replace("T", " ");
+            const pastDue = new Date(now.getTime() - 4 * 3600 * 1000);
+            const futureDue = new Date(now.getTime() + 48 * 3600 * 1000);
+
+            const sample = [
+                {
+                    id: 1001,
+                    pin: "1234",
+                    name: "محمد جاسم السعيدي",
+                    phone: "07801234567",
+                    dept: 0,
+                    kind: "📢 شكوى",
+                    area: "حي الفرات - الشارع العام",
+                    text: "انقطاع مياه الإسالة منذ يومين مع وجود كسر في الأنبوب الرئيسي قرب مدرسة الفرات.",
+                    photo: null,
+                    lat: 31.9889,
+                    lon: 44.9255,
+                    status: "progress",
+                    note: "تم توجيه فرقة الصيانة إلى الموقع للمعالجة الفورية.",
+                    created: fmt(new Date(now.getTime() - 26 * 3600 * 1000)),
+                    updated: fmt(now),
+                    due: fmt(futureDue)
+                },
+                {
+                    id: 1002,
+                    pin: "5678",
+                    name: "زينب كريم الفتلاوي",
+                    phone: "07719876543",
+                    dept: 1,
+                    kind: "📢 شكوى",
+                    area: "حي العروبة - محلة 104",
+                    text: "عطب في محولة الكهرباء المغذية للزقاق وتذبذب حاد في الفولتية.",
+                    photo: null,
+                    lat: 31.9921,
+                    lon: 44.9312,
+                    status: "routed",
+                    note: "",
+                    created: fmt(new Date(now.getTime() - 30 * 3600 * 1000)),
+                    updated: fmt(new Date(now.getTime() - 20 * 3600 * 1000)),
+                    due: fmt(pastDue)
+                }
+            ];
+            localStorage.setItem(KEYS.TICKETS, JSON.stringify(sample));
+            return sample;
+        }
+
+        function saveTickets(list, changedTicket = null) {
+            localStorage.setItem(KEYS.TICKETS, JSON.stringify(list));
+            updateGlobalCounters();
+            if (changedTicket) pushTicketToCloud(changedTicket);
+        }
+
+        function isTicketLate(t) {
+            if (t.status === "done" || !t.due) return false;
+            return new Date(t.due.replace(" ", "T")) < new Date();
+        }
+
+        function formatNow() {
+            const d = new Date();
+            const pad = n => String(n).padStart(2, "0");
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        function addHoursToNow(hours) {
+            const d = new Date(Date.now() + hours * 3600 * 1000);
+            const pad = n => String(n).padStart(2, "0");
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        // =========================================================
+        // 5. التهيئة والتنقل العام
+        // =========================================================
+        document.addEventListener("DOMContentLoaded", async () => {
+            initTheme();
+            await ensureDefaultAccounts();
+            initCloudConnection();
+            renderDeptSelectors();
+            updateGlobalCounters();
+            renderRecentMyTickets();
+            updateNotifBadge();
+            checkExistingStaffSession();
+            checkOverdueAlerts();
+            lucide.createIcons();
+        });
+
+        function checkOverdueAlerts() {
+            const lateTickets = getTickets().filter(t => isTicketLate(t));
+            if (lateTickets.length > 0) {
+                pushNotification(
+                    "admin",
+                    `⚠️ تنبيه متابعة: يوجد (${lateTickets.length}) طلب متأخر`,
+                    `تجاوزت الطلبات (${lateTickets.map(x => "#" + x.id).join("، ")}) المدة المحددة للإنجاز.`
+                );
+            }
+        }
+
+        function initTheme() {
+            const saved = localStorage.getItem(KEYS.THEME);
+            if (saved === "dark" || (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+                document.documentElement.classList.add("dark");
+            }
+        }
+
+        function toggleDarkMode() {
+            const isDark = document.documentElement.classList.toggle("dark");
+            localStorage.setItem(KEYS.THEME, isDark ? "dark" : "light");
+        }
+
+        function switchView(viewName) {
+            ["citizen", "track", "admin"].forEach(v => {
+                document.getElementById(`view-${v}`).classList.add("hidden");
+                const deskBtn = document.getElementById(`nav-${v}`);
+                const mobBtn = document.getElementById(`mob-${v}`);
+                if (deskBtn) deskBtn.className = "px-4 py-1.5 rounded-xl text-sm font-bold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 flex items-center gap-1.5";
+                if (mobBtn) mobBtn.className = "py-2 px-2 rounded-xl text-xs font-bold text-center bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300";
+            });
+
+            document.getElementById(`view-${viewName}`).classList.remove("hidden");
+            const activeDesk = document.getElementById(`nav-${viewName}`);
+            const activeMob = document.getElementById(`mob-${viewName}`);
+            if (activeDesk) activeDesk.className = "px-4 py-1.5 rounded-xl text-sm font-bold transition-all bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-300 shadow-sm flex items-center gap-1.5";
+            if (activeMob) activeMob.className = "py-2 px-2 rounded-xl text-xs font-bold text-center bg-emerald-700 text-white shadow-sm";
+
+            if (viewName === "citizen") renderRecentMyTickets();
+            if (viewName === "admin") checkExistingStaffSession();
+            lucide.createIcons();
+        }
+
+        function showToast(message, type = "success") {
+            const container = document.getElementById("toast-container");
+            const colors = {
+                success: "bg-emerald-800 text-white border-emerald-700",
+                error: "bg-rose-700 text-white border-rose-600",
+                info: "bg-slate-800 text-white border-slate-700"
+            };
+            const el = document.createElement("div");
+            el.className = `${colors[type] || colors.info} pointer-events-auto border px-4 py-3 rounded-2xl shadow-xl text-sm font-bold flex items-center justify-between gap-3 fade-in`;
+            el.innerHTML = `<span>${escapeHTML(message)}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = "0";
+                el.style.transition = "opacity 0.3s";
+                setTimeout(() => el.remove(), 300);
+            }, 3500);
+        }
+
+        function updateGlobalCounters() {
+            const tickets = getTickets();
+            document.getElementById("hero-total").textContent = tickets.length;
+            document.getElementById("hero-done").textContent = tickets.filter(t => t.status === "done").length;
+        }
+
+        // =========================================================
+        // 6. منطق واجهة المواطن
+        // =========================================================
+        function renderDeptSelectors() {
+            const grid = document.getElementById("dept-grid");
+            const filterSelect = document.getElementById("filter-dept");
+            grid.innerHTML = "";
+            filterSelect.innerHTML = `<option value="all">جميع الدوائر</option>`;
+
+            DEPTS.forEach(d => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "dept-btn p-3 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 hover:border-emerald-500 flex flex-col items-center justify-center gap-1.5 transition text-center";
+                btn.innerHTML = `<span class="text-xl">${d.icon}</span><span class="text-xs font-extrabold">${d.name}</span>`;
+                btn.onclick = () => selectDept(d.id, btn);
+                grid.appendChild(btn);
+
+                const opt = document.createElement("option");
+                opt.value = d.id;
+                opt.textContent = `${d.icon} ${d.name}`;
+                filterSelect.appendChild(opt);
+            });
+        }
+
+        function selectDept(deptId, btnEl) {
+            document.getElementById("selected-dept").value = deptId;
+            document.querySelectorAll(".dept-btn").forEach(b => {
+                b.classList.remove("border-emerald-600", "bg-emerald-50", "dark:bg-emerald-950/50", "text-emerald-800", "dark:text-emerald-300");
+                b.classList.add("border-slate-200", "dark:border-slate-700");
+            });
+            btnEl.classList.remove("border-slate-200", "dark:border-slate-700");
+            btnEl.classList.add("border-emerald-600", "bg-emerald-50", "dark:bg-emerald-950/50", "text-emerald-800", "dark:text-emerald-300");
+        }
+
+        function selectKind(kindVal, btnEl) {
+            document.getElementById("selected-kind").value = kindVal;
+            document.querySelectorAll(".kind-btn").forEach(b => {
+                b.classList.remove("border-emerald-600", "bg-emerald-50", "dark:bg-emerald-950/50", "text-emerald-800", "dark:text-emerald-300");
+                b.classList.add("border-slate-200", "dark:border-slate-700");
+            });
+            btnEl.classList.remove("border-slate-200", "dark:border-slate-700");
+            btnEl.classList.add("border-emerald-600", "bg-emerald-50", "dark:bg-emerald-950/50", "text-emerald-800", "dark:text-emerald-300");
+        }
+
+        function captureGPS() {
+            if (!navigator.geolocation) {
+                showToast("المتصفح لا يدعم تحديد الموقع الجغرافي.", "error");
+                return;
+            }
+            const label = document.getElementById("gps-label");
+            label.textContent = "جاري تحديد الموقع...";
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    tempGPS = { lat: Number(pos.coords.latitude.toFixed(5)), lon: Number(pos.coords.longitude.toFixed(5)) };
+                    label.textContent = `تم تحديد الموقع (${tempGPS.lat}, ${tempGPS.lon})`;
+                    showToast("📍 تم إرفاق إحداثيات موقعك بنجاح");
+                },
+                () => {
+                    label.textContent = "تحديد موقعي الجغرافي (GPS)";
+                    showToast("تعذر الوصول للموقع، يرجى تفعيل GPS.", "error");
+                },
+                { timeout: 8000 }
+            );
+        }
+
+        function handlePhotoUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+                showToast("حجم الصورة كبير، الحد الأقصى 2 ميجابايت.", "error");
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                tempPhotoData = ev.target.result;
+                document.getElementById("photo-label").textContent = "تم إرفاق الصورة ✅";
+                const prev = document.getElementById("media-preview");
+                prev.classList.remove("hidden");
+                prev.innerHTML = `
+                    <img src="${tempPhotoData}" alt="معاينة المرفق" class="w-16 h-16 object-cover rounded-xl border border-slate-300">
+                    <button type="button" onclick="clearPhoto()" class="text-xs text-rose-600 font-bold hover:underline">حذف الصورة</button>
+                `;
+                showToast("📷 تم إرفاق الصورة التوضيحية");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearPhoto() {
+            tempPhotoData = null;
+            document.getElementById("citizen-photo").value = "";
+            document.getElementById("photo-label").textContent = "إرفاق صورة توضيحية";
+            document.getElementById("media-preview").classList.add("hidden");
+        }
+
+        function handleTicketSubmit(e) {
+            e.preventDefault();
+            const deptVal = document.getElementById("selected-dept").value;
+            const kindVal = document.getElementById("selected-kind").value;
+
+            if (deptVal === "") {
+                showToast("⚠️ يرجى اختيار الدائرة المعنية أولاً.", "error");
+                return;
+            }
+            if (!kindVal) {
+                showToast("⚠️ يرجى تحديد نوع الطلب.", "error");
+                return;
+            }
+
+            const tickets = getTickets();
+            const nextId = tickets.length ? Math.max(...tickets.map(t => t.id)) + 1 : 1001;
+            const secretPin = String(Math.floor(1000 + Math.random() * 9000));
+            const deptId = Number(deptVal);
+            const nowStr = formatNow();
+
+            const newTicket = {
+                id: nextId,
+                pin: secretPin,
+                name: document.getElementById("citizen-name").value.trim(),
+                phone: document.getElementById("citizen-phone").value.trim(),
+                dept: deptId,
+                kind: kindVal,
+                area: document.getElementById("citizen-area").value.trim(),
+                text: document.getElementById("citizen-text").value.trim(),
+                photo: tempPhotoData,
+                lat: tempGPS ? tempGPS.lat : null,
+                lon: tempGPS ? tempGPS.lon : null,
+                status: deptId === 7 ? "new" : "routed",
+                note: "",
+                created: nowStr,
+                updated: nowStr,
+                due: null
+            };
+
+            tickets.unshift(newTicket);
+            saveTickets(tickets, newTicket);
+
+            // إشعار فوري للدائرة ومكتب المحافظ
+            pushNotification(
+                `dept:${deptId}`,
+                `📩 طلب جديد #${nextId} — ${DEPTS[deptId].name}`,
+                `ورد طلب (${kindVal}) من المواطن ${newTicket.name} في منطقة ${newTicket.area}.`,
+                nextId
+            );
+
+            // حفظ رقم التذكرة ورمزها محلياً للمواطن
+            const myRefs = JSON.parse(localStorage.getItem("diwaniyah_my_refs") || "[]");
+            myRefs.unshift({ id: nextId, pin: secretPin });
+            localStorage.setItem("diwaniyah_my_refs", JSON.stringify(myRefs.slice(0, 20)));
+
+            // تصفير النموذج
+            e.target.reset();
+            document.getElementById("selected-dept").value = "";
+            document.getElementById("selected-kind").value = "";
+            document.querySelectorAll(".dept-btn, .kind-btn").forEach(b => {
+                b.classList.remove("border-emerald-600", "bg-emerald-50", "dark:bg-emerald-950/50", "text-emerald-800", "dark:text-emerald-300");
+                b.classList.add("border-slate-200", "dark:border-slate-700");
+            });
+            tempGPS = null;
+            document.getElementById("gps-label").textContent = "تحديد موقعي الجغرافي (GPS)";
+            clearPhoto();
+
+            renderRecentMyTickets();
+            showTicketReceiptModal(newTicket);
+        }
+
+        function showTicketReceiptModal(t) {
+            const dept = DEPTS[t.dept];
+            openModal(`
+                <div class="text-center space-y-4">
+                    <div class="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 flex items-center justify-center mx-auto">
+                        <i data-lucide="shield-check" class="w-9 h-9"></i>
+                    </div>
+                    <h3 class="text-xl font-black">تم تسجيل طلبك وتأمينه بنجاح!</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">أُحيل الطلب إلى <strong>${dept.icon} ${dept.name}</strong> وأُرسلت إشعارات المتابعة.</p>
+                    <div class="grid grid-cols-2 gap-3 bg-slate-100 dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+                        <div>
+                            <div class="text-[11px] text-slate-500">رقم التذكرة</div>
+                            <div class="text-2xl font-black font-mono text-emerald-700 dark:text-emerald-400 mt-1">#${t.id}</div>
+                        </div>
+                        <div class="border-r border-slate-200 dark:border-slate-700">
+                            <div class="text-[11px] text-slate-500">رمز التحقق السري (PIN)</div>
+                            <div class="text-2xl font-black font-mono text-amber-600 dark:text-amber-400 mt-1">${t.pin}</div>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-rose-600 dark:text-rose-400 font-bold">⚠️ احتفظ برقم التذكرة والرمز السري؛ ستحتاجهما للاستعلام عن حالة طلبك.</p>
+                    <div class="flex gap-2 pt-2">
+                        <button onclick="copyCredentials('${t.id}', '${t.pin}')" class="flex-1 py-3 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-xs hover:bg-slate-300 transition">
+                            نسخ البيانات
+                        </button>
+                        <button onclick="closeModal(); switchView('track'); document.getElementById('track-id').value='${t.id}'; document.getElementById('track-pin').value='${t.pin}'; searchTicket();"
+                            class="flex-1 py-3 rounded-xl bg-emerald-700 text-white font-bold text-xs hover:bg-emerald-800 transition">
+                            متابعة الطلب الآن
+                        </button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function copyCredentials(id, pin) {
+            const el = document.createElement("textarea");
+            el.value = `بوابة محافظة الديوانية - رقم الطلب: #${id} | رمز التحقق السري: ${pin}`;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand("copy");
+            document.body.removeChild(el);
+            showToast("تم نسخ رقم التذكرة والرمز السري");
+        }
+
+        function renderRecentMyTickets() {
+            const container = document.getElementById("recent-my-tickets");
+            const refs = JSON.parse(localStorage.getItem("diwaniyah_my_refs") || "[]");
+            const all = getTickets();
+            const mine = refs.map(r => all.find(t => t.id === r.id)).filter(Boolean);
+
+            if (!mine.length) {
+                container.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">لا توجد طلبات مسجلة من هذا المتصفح بعد.</div>`;
+                return;
+            }
+
+            container.innerHTML = mine.slice(0, 4).map(t => {
+                const d = DEPTS[t.dept];
+                const st = STATUS_MAP[t.status];
+                return `
+                    <div onclick="switchView('track'); document.getElementById('track-id').value='${t.id}'; document.getElementById('track-pin').value='${t.pin}'; searchTicket();"
+                        class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70 cursor-pointer transition flex items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-extrabold">#${t.id} — ${d.icon} ${d.name}</div>
+                            <div class="text-[11px] text-slate-500 truncate max-w-[170px]">${escapeHTML(t.area)}</div>
+                        </div>
+                        <span class="px-2 py-1 rounded-lg text-[10px] font-bold ${st.badge}">${st.label}</span>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // =========================================================
+        // 7. منطق الاستعلام المؤمن للمواطن
+        // =========================================================
+        function searchTicket() {
+            const idVal = document.getElementById("track-id").value.trim().replace("#", "");
+            const pinVal = document.getElementById("track-pin").value.trim();
+            const box = document.getElementById("track-results");
+
+            if (!idVal || !pinVal) {
+                showToast("يرجى إدخال رقم التذكرة ورمز التحقق السري (PIN).", "error");
+                return;
+            }
+
+            const t = getTickets().find(x => String(x.id) === idVal && x.pin === pinVal);
+            if (!t) {
+                box.innerHTML = `
+                    <div class="text-center py-8 bg-rose-50/60 dark:bg-rose-950/30 rounded-2xl border border-rose-200 dark:border-rose-900/60">
+                        <div class="text-sm font-bold text-rose-700 dark:text-rose-300">بيانات الاستعلام غير مطابقة</div>
+                        <p class="text-xs text-slate-500 mt-1">تأكد من رقم التذكرة ورمز التحقق السري (PIN) المكون من 4 أرقام.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const d = DEPTS[t.dept];
+            const st = STATUS_MAP[t.status];
+            const late = isTicketLate(t);
+
+            box.innerHTML = `
+                <div class="rounded-3xl border ${late ? 'border-rose-300 dark:border-rose-800' : 'border-slate-200 dark:border-slate-700'} bg-slate-50/70 dark:bg-slate-800/50 p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700 pb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg font-black font-mono text-emerald-700 dark:text-emerald-400">#${t.id}</span>
+                            <span class="text-sm font-extrabold">${d.icon} ${d.name}</span>
+                            <span class="text-xs text-slate-500">(${escapeHTML(t.kind)})</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="px-2.5 py-1 rounded-xl text-xs font-bold ${st.badge}">${st.label}</span>
+                            ${late ? `<span class="px-2.5 py-1 rounded-xl text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">⚠️ متأخرة</span>` : ""}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        <div><span class="text-slate-500">مقدم الطلب:</span> <strong>${escapeHTML(t.name)}</strong></div>
+                        <div><span class="text-slate-500">تاريخ التقديم:</span> <strong dir="ltr">${escapeHTML(t.created)}</strong></div>
+                        <div><span class="text-slate-500">المدة المحددة للإنجاز:</span> <strong>${t.due ? 'حتى ' + escapeHTML(t.due) : 'بانتظار تحديد الدائرة'}</strong></div>
+                        <div><span class="text-slate-500">المنطقة:</span> <strong>${escapeHTML(t.area)}</strong></div>
+                    </div>
+
+                    <p class="text-sm text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200/70 dark:border-slate-700/70">
+                        ${escapeHTML(t.text)}
+                    </p>
+
+                    ${t.note ? `
+                        <div class="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 p-3.5 rounded-2xl text-xs space-y-1">
+                            <div class="font-extrabold text-emerald-800 dark:text-emerald-300">💬 رد / ملاحظة الدائرة المعنية:</div>
+                            <div class="text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHTML(t.note)}</div>
+                        </div>
+                    ` : ""}
+                </div>
+            `;
+        }
+
+        // =========================================================
+        // 8. إدارة جلسات الموظفين والمدير الأعلى
+        // =========================================================
+        function getStaffSession() {
+            const raw = localStorage.getItem(KEYS.SESSION);
+            return raw ? JSON.parse(raw) : null;
+        }
+
+        async function verifyStaffLogin() {
+            if (failedAttempts >= 5) {
+                showToast("⛔ تم قفل تسجيل الدخول مؤقتاً لكثرة المحاولات الخاطئة.", "error");
+                return;
+            }
+
+            const uname = document.getElementById("login-username").value.trim().toLowerCase();
+            const pass = document.getElementById("login-password").value;
+            if (!uname || !pass) {
+                showToast("يرجى إدخال اسم المستخدم وكلمة المرور.", "error");
+                return;
+            }
+
+            const accounts = await ensureDefaultAccounts();
+            const inputHash = await sha256(pass);
+            const acc = accounts.find(a => a.username === uname && a.passHash === inputHash);
+
+            if (!acc) {
+                failedAttempts++;
+                logAudit(uname, "فشل تسجيل دخول", `محاولة فاشلة رقم ${failedAttempts}`);
+                showToast("❌ اسم المستخدم أو كلمة المرور غير صحيحة.", "error");
+                return;
+            }
+
+            if (!acc.active) {
+                showToast("⛔ هذا الحساب مجمد حالياً من قبل الإدارة العليا.", "error");
+                return;
+            }
+
+            failedAttempts = 0;
+            localStorage.setItem(KEYS.SESSION, JSON.stringify({
+                username: acc.username,
+                fullName: acc.fullName,
+                role: acc.role,
+                dept: acc.dept
+            }));
+
+            logAudit(acc.username, "تسجيل دخول ناجح", acc.fullName);
+            showToast(`✅ أهلاً بك: ${acc.fullName}`);
+            checkExistingStaffSession();
+        }
+
+        function logoutStaff() {
+            const s = getStaffSession();
+            if (s) logAudit(s.username, "تسجيل خروج", s.fullName);
+            localStorage.removeItem(KEYS.SESSION);
+            document.getElementById("login-password").value = "";
+            checkExistingStaffSession();
+            showToast("تم تسجيل الخروج وتأمين الجلسة.", "info");
+        }
+
+        function checkExistingStaffSession() {
+            const session = getStaffSession();
+            const loginBox = document.getElementById("admin-login-box");
+            const dash = document.getElementById("admin-dashboard");
+
+            if (!session) {
+                loginBox.classList.remove("hidden");
+                dash.classList.add("hidden");
+                return;
+            }
+
+            loginBox.classList.add("hidden");
+            dash.classList.remove("hidden");
+
+            const filterDept = document.getElementById("filter-dept");
+            const isSuper = session.role === "super_admin";
+
+            document.getElementById("staff-role-title").textContent = session.fullName;
+            document.getElementById("staff-username-lbl").textContent = `@${session.username}`;
+            document.getElementById("staff-badge-role").textContent = isSuper ? "المدير الأعلى (مكتب المحافظ)" : "مخوّل دائرة";
+
+            filterDept.disabled = !isSuper;
+            if (!isSuper) filterDept.value = String(session.dept);
+
+            // إظهار أزرار الإدارة العليا للمحافظ فقط
+            ["btn-manage-accounts", "btn-cloud-config", "btn-audit-log", "btn-export-csv"].forEach(btnId => {
+                const el = document.getElementById(btnId);
+                if (el) el.classList.toggle("hidden", !isSuper);
+            });
+
+            renderAdminTickets();
+        }
+
+        function renderAdminTickets() {
+            const session = getStaffSession();
+            if (!session) return;
+
+            const allTickets = getTickets();
+            const scopedTickets = session.role === "super_admin"
+                ? allTickets
+                : allTickets.filter(t => t.dept === session.dept);
+
+            const todayPrefix = formatNow().slice(0, 10);
+            document.getElementById("kpi-today").textContent = scopedTickets.filter(t => t.created.startsWith(todayPrefix)).length;
+            document.getElementById("kpi-open").textContent = scopedTickets.filter(t => t.status !== "done").length;
+            document.getElementById("kpi-done").textContent = scopedTickets.filter(t => t.status === "done").length;
+            document.getElementById("kpi-late").textContent = scopedTickets.filter(t => isTicketLate(t)).length;
+
+            const searchQ = document.getElementById("admin-search").value.trim().toLowerCase();
+            const deptFilter = document.getElementById("filter-dept").value;
+            const statusFilter = document.getElementById("filter-status").value;
+
+            const filtered = scopedTickets.filter(t => {
+                if (deptFilter !== "all" && String(t.dept) !== deptFilter) return false;
+                if (statusFilter === "open" && t.status === "done") return false;
+                if (statusFilter === "done" && t.status !== "done") return false;
+                if (statusFilter === "late" && !isTicketLate(t)) return false;
+                if (statusFilter === "nodue" && (t.status === "done" || t.due)) return false;
+
+                if (searchQ) {
+                    const hay = `${t.id} ${t.name} ${t.phone} ${t.area} ${t.text}`.toLowerCase();
+                    if (!hay.includes(searchQ)) return false;
+                }
+                return true;
+            });
+
+            const listEl = document.getElementById("admin-tickets-list");
+            if (!filtered.length) {
+                listEl.innerHTML = `
+                    <div class="col-span-full bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-10 text-center text-slate-500">
+                        لا توجد طلبات مطابقة لخيارات الفلترة الحالية.
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(t => {
+                const d = DEPTS[t.dept];
+                const st = STATUS_MAP[t.status];
+                const late = isTicketLate(t);
+
+                return `
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl border ${late ? 'border-rose-300 dark:border-rose-800' : 'border-slate-200 dark:border-slate-800'} p-5 shadow-sm flex flex-col justify-between gap-4">
+                        <div class="space-y-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono text-xs font-black">#${t.id}</span>
+                                    <span class="text-sm font-extrabold">${d.icon} ${d.name}</span>
+                                    <span class="text-xs text-slate-500">${escapeHTML(t.kind)}</span>
+                                </div>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold ${st.badge}">${st.label}</span>
+                                    ${late ? `<span class="px-2 py-1 rounded-xl text-[11px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">⚠️ متأخرة</span>` : ""}
+                                </div>
+                            </div>
+
+                            <div class="text-xs text-slate-600 dark:text-slate-400 flex flex-wrap gap-x-4 gap-y-1">
+                                <span>👤 <strong>${escapeHTML(t.name)}</strong></span>
+                                <span dir="ltr">📱 ${escapeHTML(t.phone)}</span>
+                                <span>📍 ${escapeHTML(t.area)}</span>
+                            </div>
+
+                            <p class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed bg-slate-50 dark:bg-slate-800/60 p-3 rounded-2xl">
+                                ${escapeHTML(t.text)}
+                            </p>
+
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                <div class="${t.due ? 'text-slate-600 dark:text-slate-300' : 'text-amber-600 font-bold'}">
+                                    ⏱ ${t.due ? `الإنجاز حتى: <strong>${escapeHTML(t.due)}</strong>` : 'لم تُحدد مدة الإنجاز بعد'}
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    ${t.lat ? `<a href="https://maps.google.com/?q=${t.lat},${t.lon}" target="_blank" rel="noopener" class="text-blue-600 dark:text-blue-400 font-bold hover:underline">خريطة GPS ↗</a>` : ""}
+                                    ${t.photo ? `<button onclick="viewPhotoModal(${t.id})" class="text-emerald-600 dark:text-emerald-400 font-bold hover:underline">عرض الصورة 📷</button>` : ""}
+                                </div>
+                            </div>
+
+                            ${t.note ? `
+                                <div class="text-xs bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 p-2.5 rounded-xl border border-emerald-200/70 dark:border-emerald-800/50">
+                                    <strong>💬 ملاحظة مسجلة:</strong> ${escapeHTML(t.note)}
+                                </div>
+                            ` : ""}
+                        </div>
+
+                        ${t.status !== "done" ? `
+                            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                <button onclick="openDueModal(${t.id})" class="py-2 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition">
+                                    ⏱ تحديد المدة
+                                </button>
+                                <button onclick="setTicketProgress(${t.id})" class="py-2 px-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 hover:bg-amber-100 text-xs font-bold transition">
+                                    🔧 بدأ العمل
+                                </button>
+                                <button onclick="markTicketDone(${t.id})" class="py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                                    ✅ تم الإنجاز
+                                </button>
+                                <button onclick="openNoteModal(${t.id})" class="py-2 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition">
+                                    💬 رد للمواطن
+                                </button>
+                                <button onclick="openRouteModal(${t.id})" class="col-span-2 py-2 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition">
+                                    🔁 تحويل لدائرة أخرى
+                                </button>
+                            </div>
+                        ` : `
+                            <div class="pt-2 border-t border-slate-100 dark:border-slate-800 text-center text-xs font-bold text-emerald-600">
+                                تم إغلاق وإنجاز الطلب بتاريخ ${escapeHTML(t.updated)}
+                            </div>
+                        `}
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // =========================================================
+        // 9. إجراءات المعالجة + الإشعارات التلقائية
+        // =========================================================
+        function openDueModal(id) {
+            const session = getStaffSession();
+            const t = getTickets().find(x => x.id === id);
+            if (!t) return;
+
+            if (t.due && session.role !== "super_admin") {
+                showToast("⚠️ المدة محددة مسبقاً. لتعديلها يرجى مراجعة مكتب المحافظ.", "error");
+                return;
+            }
+
+            openModal(`
+                <div class="space-y-4">
+                    <h3 class="text-lg font-black">⏱ تحديد المدة الزمنية لإنجاز الطلب #${id}</h3>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        ${DURATIONS.map(dur => `
+                            <button onclick="applyDue(${id}, ${dur.hours})" class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-700 hover:text-white font-bold text-sm transition">
+                                ${dur.label}
+                            </button>
+                        `).join("")}
+                    </div>
+                    <button onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">إلغاء</button>
+                </div>
+            `);
+        }
+
+        function applyDue(id, hours) {
+            const session = getStaffSession();
+            const list = getTickets();
+            const idx = list.findIndex(x => x.id === id);
+            if (idx === -1) return;
+            list[idx].due = addHoursToNow(hours);
+            list[idx].updated = formatNow();
+            saveTickets(list, list[idx]);
+
+            logAudit(session.username, "تحديد مدة إنجاز", `طلب #${id} حتى ${list[idx].due}`);
+            pushNotification(`ticket:${id}`, `⏱ تحديث على طلبك #${id}`, `حددت الدائرة المعنية سقف الإنجاز حتى: ${list[idx].due}`, id);
+
+            closeModal();
+            renderAdminTickets();
+            showToast(`⏱ تم تحديد مدة الإنجاز وإشعار المواطن`);
+        }
+
+        function setTicketProgress(id) {
+            const session = getStaffSession();
+            const list = getTickets();
+            const idx = list.findIndex(x => x.id === id);
+            if (idx === -1) return;
+            list[idx].status = "progress";
+            list[idx].updated = formatNow();
+            saveTickets(list, list[idx]);
+
+            logAudit(session.username, "بدء المعالجة", `طلب #${id}`);
+            pushNotification(`ticket:${id}`, `🔧 بدأت المعالجة — طلب #${id}`, `باشرت الكوادر المختصة العمل على معالجة طلبك.`, id);
+
+            renderAdminTickets();
+            showToast(`🔧 تم تحديث حالة الطلب #${id} إلى (قيد المعالجة)`);
+        }
+
+        function markTicketDone(id) {
+            const session = getStaffSession();
+            const list = getTickets();
+            const idx = list.findIndex(x => x.id === id);
+            if (idx === -1) return;
+            list[idx].status = "done";
+            list[idx].updated = formatNow();
+            saveTickets(list, list[idx]);
+
+            logAudit(session.username, "إنجاز طلب", `طلب #${id}`);
+            pushNotification(`ticket:${id}`, `✅ تم إنجاز طلبك #${id}`, `أنجزت الدائرة المعنية طلبك بنجاح. شكراً لتواصلكم مع محافظة الديوانية.`, id);
+
+            renderAdminTickets();
+            showToast(`✅ تم إنجاز الطلب #${id} وإرسال إشعار للمواطن`);
+        }
+
+        function openNoteModal(id) {
+            const t = getTickets().find(x => x.id === id);
+            if (!t) return;
+            openModal(`
+                <div class="space-y-4">
+                    <h3 class="text-lg font-black">💬 إضافة رد رسمي للمواطن (طلب #${id})</h3>
+                    <textarea id="modal-note-text" rows="4" maxlength="500" placeholder="اكتب الرد الذي سيظهر للمواطن..."
+                        class="w-full p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">${escapeHTML(t.note || "")}</textarea>
+                    <div class="flex gap-2">
+                        <button onclick="saveTicketNote(${id})" class="flex-1 py-3 rounded-xl bg-emerald-700 text-white font-bold text-xs hover:bg-emerald-800">
+                            حفظ وإرسال للمواطن
+                        </button>
+                        <button onclick="closeModal()" class="px-5 py-3 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-xs">
+                            إلغاء
+                        </button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function saveTicketNote(id) {
+            const session = getStaffSession();
+            const noteVal = document.getElementById("modal-note-text").value.trim().slice(0, 500);
+            const list = getTickets();
+            const idx = list.findIndex(x => x.id === id);
+            if (idx === -1) return;
+            list[idx].note = noteVal;
+            list[idx].updated = formatNow();
+            saveTickets(list, list[idx]);
+
+            logAudit(session.username, "إضافة رد للمواطن", `طلب #${id}`);
+            pushNotification(`ticket:${id}`, `💬 رد جديد على طلبك #${id}`, noteVal, id);
+
+            closeModal();
+            renderAdminTickets();
+            showToast("💬 تم إرسال الرد وإشعار المواطن");
+        }
+
+        function openRouteModal(id) {
+            const t = getTickets().find(x => x.id === id);
+            if (!t) return;
+            openModal(`
+                <div class="space-y-4">
+                    <h3 class="text-lg font-black">🔁 تحويل الطلب #${id} إلى دائرة أخرى</h3>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        ${DEPTS.filter(d => d.id !== t.dept).map(d => `
+                            <button onclick="routeTicketTo(${id}, ${d.id})" class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-700 hover:text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                                <span>${d.icon}</span><span>${d.name}</span>
+                            </button>
+                        `).join("")}
+                    </div>
+                    <button onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">إلغاء</button>
+                </div>
+            `);
+        }
+
+        function routeTicketTo(id, newDeptId) {
+            const session = getStaffSession();
+            const list = getTickets();
+            const idx = list.findIndex(x => x.id === id);
+            if (idx === -1) return;
+            list[idx].dept = newDeptId;
+            list[idx].status = "routed";
+            list[idx].updated = formatNow();
+            saveTickets(list, list[idx]);
+
+            logAudit(session.username, "تحويل طلب", `طلب #${id} إلى ${DEPTS[newDeptId].name}`);
+            pushNotification(`dept:${newDeptId}`, `🔁 طلب محوّل #${id}`, `تم تحويل الطلب إلى دائرة (${DEPTS[newDeptId].name}).`, id);
+
+            closeModal();
+            renderAdminTickets();
+            showToast(`🔁 تم تحويل الطلب #${id} إلى ${DEPTS[newDeptId].name}`);
+        }
+
+        function viewPhotoModal(id) {
+            const t = getTickets().find(x => x.id === id);
+            if (!t || !t.photo) return;
+            openModal(`
+                <div class="space-y-4">
+                    <h3 class="text-base font-black">📷 المرفق الصوري للطلب #${id}</h3>
+                    <img src="${t.photo}" alt="صورة الشكوى" class="w-full rounded-2xl max-h-[60vh] object-contain bg-slate-100 dark:bg-slate-800">
+                    <button onclick="closeModal()" class="w-full py-3 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-xs">إغلاق</button>
+                </div>
+            `);
+        }
+
+        // =========================================================
+        // 10. صلاحيات المدير الأعلى (إدارة حسابات الدوائر، السحابة، السجل)
+        // =========================================================
+        async function openAccountsManagerModal() {
+            const accounts = await ensureDefaultAccounts();
+            openModal(`
+                <div class="space-y-5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-black">👥 إدارة حسابات الدوائر والمشرفين</h3>
+                        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 font-bold">✕</button>
+                    </div>
+
+                    <!-- إنشاء حساب جديد لدائرة -->
+                    <form onsubmit="createDeptAccount(event)" class="bg-slate-50 dark:bg-slate-800/70 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3">
+                        <div class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400">➕ إنشاء حساب جديد لمخوّل دائرة:</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <input type="text" id="new-acc-name" required placeholder="الاسم الرسمي (مثال: بلدية الديوانية)"
+                                class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                            <select id="new-acc-dept" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                                ${DEPTS.map(d => `<option value="${d.id}">${d.icon} ${d.name}</option>`).join("")}
+                                <option value="super">🏛 لجنة المتابعة (صلاحية عليا)</option>
+                            </select>
+                            <input type="text" id="new-acc-user" required pattern="[a-zA-Z0-9_]{3,20}" placeholder="اسم المستخدم (إنكليزي)" dir="ltr"
+                                class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono">
+                            <input type="text" id="new-acc-pass" required minlength="6" placeholder="كلمة المرور (6 أحرف+)" dir="ltr"
+                                class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono">
+                        </div>
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
+                            إنشاء وتفعيل الحساب
+                        </button>
+                    </form>
+
+                    <!-- قائمة الحسابات الحالية -->
+                    <div class="space-y-2 max-h-60 overflow-y-auto">
+                        ${accounts.map(a => `
+                            <div class="flex items-center justify-between p-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                                <div>
+                                    <div class="font-extrabold">${escapeHTML(a.fullName)}</div>
+                                    <div class="text-[11px] text-slate-400 font-mono">@${escapeHTML(a.username)} • ${a.role === 'super_admin' ? 'مدير أعلى' : DEPTS[a.dept]?.name}</div>
+                                </div>
+                                ${a.username !== "admin" ? `
+                                    <button onclick="toggleAccountActive('${escapeHTML(a.username)}')"
+                                        class="px-3 py-1.5 rounded-xl font-bold ${a.active ? 'bg-rose-50 text-rose-600 dark:bg-rose-950/50' : 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50'}">
+                                        ${a.active ? 'تجميد' : 'تفعيل'}
+                                    </button>
+                                ` : `<span class="text-[10px] font-bold text-emerald-600">الحساب الرئيسي</span>`}
+                            </div>
+                        `).join("")}
+                    </div>
+                </div>
+            `);
+        }
+
+        async function createDeptAccount(e) {
+            e.preventDefault();
+            const session = getStaffSession();
+            const fullName = document.getElementById("new-acc-name").value.trim();
+            const deptSel = document.getElementById("new-acc-dept").value;
+            const username = document.getElementById("new-acc-user").value.trim().toLowerCase();
+            const pass = document.getElementById("new-acc-pass").value;
+
+            const accounts = await ensureDefaultAccounts();
+            if (accounts.some(a => a.username === username)) {
+                showToast("⚠️ اسم المستخدم مستخدم مسبقاً.", "error");
+                return;
+            }
+
+            accounts.push({
+                username,
+                fullName,
+                role: deptSel === "super" ? "super_admin" : "dept_admin",
+                dept: deptSel === "super" ? null : Number(deptSel),
+                passHash: await sha256(pass),
+                active: true
+            });
+
+            localStorage.setItem(KEYS.ACCOUNTS, JSON.stringify(accounts));
+            logAudit(session.username, "إنشاء حساب دائرة", `${fullName} (@${username})`);
+            showToast(`✅ تم إنشاء حساب (${fullName}) بنجاح`);
+            openAccountsManagerModal();
+        }
+
+        async function toggleAccountActive(username) {
+            const session = getStaffSession();
+            const accounts = await ensureDefaultAccounts();
+            const idx = accounts.findIndex(a => a.username === username);
+            if (idx === -1) return;
+            accounts[idx].active = !accounts[idx].active;
+            localStorage.setItem(KEYS.ACCOUNTS, JSON.stringify(accounts));
+            logAudit(session.username, accounts[idx].active ? "تفعيل حساب" : "تجميد حساب", `@${username}`);
+            openAccountsManagerModal();
+        }
+
+        function openCloudConfigModal() {
+            const cfg = JSON.parse(localStorage.getItem(KEYS.CLOUD) || "{}");
+            openModal(`
+                <div class="space-y-4">
+                    <h3 class="text-lg font-black">☁️ إعداد الربط السحابي المركزي (Supabase)</h3>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        لربط جميع هواتف المواطنين ومكاتب الدوائر بقاعدة بيانات سحابية واحدة مجانية، أنشئ مشروعاً مجانياً على <strong>Supabase.com</strong> وأنشئ جدولاً باسم <code class="font-mono">tickets</code> ثم ألصق بيانات الربط هنا:
+                    </p>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Project URL</label>
+                            <input type="url" id="cloud-url" value="${escapeHTML(cfg.url || "")}" placeholder="https://xyzcompany.supabase.co" dir="ltr"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Anon Public Key</label>
+                            <input type="text" id="cloud-key" value="${escapeHTML(cfg.anonKey || "")}" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI..." dir="ltr"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono">
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="saveCloudConfig()" class="flex-1 py-3 rounded-xl bg-emerald-700 text-white font-bold text-xs">حفظ وتفعيل المزامنة</button>
+                        <button onclick="closeModal()" class="px-4 py-3 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-xs">إغلاق</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function saveCloudConfig() {
+            const session = getStaffSession();
+            const url = document.getElementById("cloud-url").value.trim();
+            const anonKey = document.getElementById("cloud-key").value.trim();
+            localStorage.setItem(KEYS.CLOUD, JSON.stringify({ url, anonKey }));
+            logAudit(session.username, "تحديث إعدادات السحابة", url ? "تم الربط" : "تم الفصل");
+            initCloudConnection();
+            closeModal();
+            showToast("✅ تم حفظ إعدادات الربط السحابي");
+        }
+
+        function openAuditLogModal() {
+            const logs = JSON.parse(localStorage.getItem(KEYS.AUDIT) || "[]");
+            openModal(`
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-black">🛡️ سجل التدقيق الأمني والعمليات</h3>
+                        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 font-bold">✕</button>
+                    </div>
+                    <div class="space-y-2 max-h-[60vh] overflow-y-auto">
+                        ${logs.length ? logs.map(l => `
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs flex items-center justify-between gap-2">
+                                <div>
+                                    <span class="font-extrabold text-emerald-700 dark:text-emerald-400">${l.action}</span>
+                                    <span class="text-slate-500"> — ${l.details}</span>
+                                    <div class="text-[10px] font-mono text-slate-400 mt-0.5">بواسطة: @${l.actor}</div>
+                                </div>
+                                <span class="text-[10px] text-slate-400 shrink-0" dir="ltr">${l.time}</span>
+                            </div>
+                        `).join("") : `<div class="text-center py-6 text-xs text-slate-400">السجل فارغ حالياً.</div>`}
+                    </div>
+                </div>
+            `);
+        }
+
+        function openDailyReportModal() {
+            const all = getTickets();
+            const today = formatNow().slice(0, 10);
+            const recToday = all.filter(t => t.created.startsWith(today));
+            const doneToday = all.filter(t => t.status === "done" && t.updated.startsWith(today));
+            const openAll = all.filter(t => t.status !== "done");
+            const lateAll = openAll.filter(t => isTicketLate(t));
+
+            const rowsHtml = DEPTS.map(d => {
+                const r = recToday.filter(t => t.dept === d.id).length;
+                const dn = doneToday.filter(t => t.dept === d.id).length;
+                const op = openAll.filter(t => t.dept === d.id).length;
+                const lt = lateAll.filter(t => t.dept === d.id).length;
+                return `
+                    <tr class="border-b border-slate-100 dark:border-slate-800 text-xs">
+                        <td class="py-2.5 font-bold">${d.icon} ${d.name}</td>
+                        <td class="py-2.5 text-center">${r}</td>
+                        <td class="py-2.5 text-center text-emerald-600 font-bold">${dn}</td>
+                        <td class="py-2.5 text-center text-amber-600 font-bold">${op}</td>
+                        <td class="py-2.5 text-center text-rose-600 font-bold">${lt}</td>
+                    </tr>
+                `;
+            }).join("");
+
+            openModal(`
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-black">📊 التقرير الإحصائي — ${today}</h3>
+                        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 font-bold">✕</button>
+                    </div>
+                    <div class="grid grid-cols-4 gap-2 text-center bg-slate-50 dark:bg-slate-800 p-3 rounded-2xl text-xs">
+                        <div><div class="text-slate-400">واردة</div><div class="font-black text-base">${recToday.length}</div></div>
+                        <div><div class="text-slate-400">منجزة</div><div class="font-black text-base text-emerald-600">${doneToday.length}</div></div>
+                        <div><div class="text-slate-400">مفتوحة</div><div class="font-black text-base text-amber-600">${openAll.length}</div></div>
+                        <div><div class="text-slate-400">متأخرة</div><div class="font-black text-base text-rose-600">${lateAll.length}</div></div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right">
+                            <thead>
+                                <tr class="border-b border-slate-200 dark:border-slate-700 text-[11px] text-slate-500">
+                                    <th class="py-2">الدائرة</th>
+                                    <th class="py-2 text-center">واردة</th>
+                                    <th class="py-2 text-center">منجزة</th>
+                                    <th class="py-2 text-center">مفتوحة</th>
+                                    <th class="py-2 text-center">متأخرة</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                        </table>
+                    </div>
+                    <button onclick="closeModal()" class="w-full py-3 rounded-xl bg-emerald-700 text-white font-bold text-xs">إغلاق التقرير</button>
+                </div>
+            `);
+        }
+
+        function exportArchiveCSV() {
+            const tickets = getTickets();
+            const headers = ["رقم_الطلب", "اسم_المواطن", "الهاتف", "الدائرة", "النوع", "المنطقة", "التفاصيل", "الحالة", "ملاحظة_الدائرة", "تاريخ_التقديم", "المدة_المحددة", "آخر_تحديث"];
+            const rows = tickets.map(t => [
+                t.id,
+                `"${(t.name || "").replace(/"/g, '""')}"`,
+                `"${t.phone || ""}"`,
+                `"${DEPTS[t.dept].name}"`,
+                `"${t.kind}"`,
+                `"${(t.area || "").replace(/"/g, '""')}"`,
+                `"${(t.text || "").replace(/"/g, '""')}"`,
+                `"${STATUS_MAP[t.status].label}"`,
+                `"${(t.note || "").replace(/"/g, '""')}"`,
+                `"${t.created}"`,
+                `"${t.due || ""}"`,
+                `"${t.updated}"`
+            ].join(","));
+
+            const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `diwaniyah_archive_${formatNow().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("📤 تم تصدير الأرشيف بنجاح");
+        }
+
+        function openModal(html) {
+            const backdrop = document.getElementById("modal-backdrop");
+            const content = document.getElementById("modal-content");
+            content.innerHTML = html;
+            backdrop.classList.remove("hidden");
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            document.getElementById("modal-backdrop").classList.add("hidden");
+        }
+
+        document.getElementById("modal-backdrop").addEventListener("click", (e) => {
+            if (e.target.id === "modal-backdrop") closeModal();
+        });
+    </script>
+</body>
+</html>
